@@ -280,5 +280,11 @@ spec:
     name: {{ include "aws-region" . }}-capa-{{ include "resource.default.name" $ }}
     nodesIAMInstanceProfiles:
     - {{ include "resource.default.name" $ }}-worker
+    # Karpenter nodes use the worker role too, and read the bootstrap data that aws-resolver-rules-operator
+    # uploads under this prefix (see its KarpenterMachinePool controller). This replaces a non-upstream
+    # bucket policy statement in Giant Swarm's CAPA fork.
+    additionalIAMRoles:
+    - name: {{ include "resource.default.name" $ }}-worker
+      prefix: karpenter-machine-pool/*
   region: {{ include "aws-region" . }}
 {{ end }}

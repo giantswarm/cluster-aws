@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Grant the worker IAM role read access to the Karpenter bootstrap data prefix `karpenter-machine-pool/*` in the cluster S3 bucket through CAPA's `AWSCluster.spec.s3Bucket.additionalIAMRoles`, instead of relying on a change carried in Giant Swarm's CAPA fork.
+
 ## [11.6.0] - 2026-11-17
 
 ### Fixed
