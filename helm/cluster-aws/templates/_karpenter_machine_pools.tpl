@@ -17,12 +17,19 @@ spec:
         owner: {{ if hasPrefix "cn-" (include "aws-region" $) }}"306934455918"{{else}}"706635527432"{{end}}
     blockDeviceMappings:
     - deviceName: /dev/xvda
-      rootVolume: true
       ebs:
         volumeSize: {{ $value.rootVolumeSizeGB | default 15 | max 15 }}Gi
         volumeType: gp3
         deleteOnTermination: true
     - deviceName: /dev/xvdd
+      {{- /*
+          Karpenter sizes a node's ephemeral-storage from the volume that holds the kubelet root dir. By default that is
+          /var/lib on /dev/xvdd. With `kubeletVolume: instanceStore`, /var/lib/kubelet is a RAID0 over the NVMe instance
+          store (see setup-instance-store.sh), so `instanceStorePolicy: RAID0` below makes Karpenter use its total size.
+      */}}
+      {{- if include "usesInstanceStoreForKubelet" $value | ne "true" }}
+      rootVolume: true
+      {{- end }}
       ebs:
         encrypted: true
         volumeSize: {{ $value.libVolumeSizeGB | default 120 }}Gi
@@ -35,6 +42,9 @@ spec:
         volumeType: gp3
         deleteOnTermination: true
     instanceProfile: {{ include "resource.default.name" $ }}-worker
+    {{- if include "usesInstanceStoreForKubelet" $value | eq "true" }}
+    instanceStorePolicy: RAID0
+    {{- end }}
     kubelet:
       evictionHard:
         memory.available: {{ $.Values.cluster.internal.advancedConfiguration.kubelet.evictionHard.memoryAvailable | quote }}
