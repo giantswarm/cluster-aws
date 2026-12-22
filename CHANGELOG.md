@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [10.6.1] - 2026-12-18
+
 ### Fixed
 
 - Karpenter: Estimate a node's `ephemeral-storage` from the volume that holds the kubelet root dir. Node pools mark the `/var/lib` volume (`/dev/xvdd`) as `rootVolume` instead of the OS volume, and node pools with `kubeletVolume: instanceStore` set `instanceStorePolicy: RAID0`. Before, Karpenter did not launch nodes for pods requesting more than about 12.5Gi of `ephemeral-storage` (with the default `rootVolumeSizeGB`). This replaces existing Karpenter nodes, even without an OS image change, as their `EC2NodeClass` drifts.
@@ -2118,7 +2120,8 @@ yq eval --inplace '
 
 ## [0.1.0] - 2022-02-25
 
-[Unreleased]: https://github.com/giantswarm/cluster-aws/compare/v10.6.0...HEAD
+[Unreleased]: https://github.com/giantswarm/cluster-aws/compare/v10.6.1...HEAD
+[10.6.1]: https://github.com/giantswarm/cluster-aws/compare/v10.6.0...v10.6.1
 [10.6.0]: https://github.com/giantswarm/cluster-aws/compare/v10.5.0...v10.6.0
 [10.5.0]: https://github.com/giantswarm/cluster-aws/compare/v10.4.2...v10.5.0
 [10.4.2]: https://github.com/giantswarm/cluster-aws/compare/v10.4.1...v10.4.2
